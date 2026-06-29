@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hyly Implementation Checklist v4.0</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,'Segoe UI',sans-serif;max-width:1060px;margin:0 auto;
+       padding:40px 32px;background:#f9f8f6;color:#1a1a1a;line-height:1.65;font-size:13.5px;}
+
+  /* NAV */
+  .toc{background:#fff;border:1px solid #e2ddd8;border-radius:8px;padding:20px 24px;
+       margin-bottom:36px;font-size:12.5px;}
+  .toc h2{font-size:13px;font-weight:700;margin-bottom:10px;color:#1a1a1a;}
+  .toc ol{padding-left:20px;column-count:2;column-gap:32px;}
+  .toc li{padding:2px 0;color:#5a4e44;}
+  .toc a{color:#5a4e44;text-decoration:none;}
+  .toc a:hover{text-decoration:underline;}
+
+  /* HEADINGS */
+  h1{font-size:22px;border-bottom:3px solid #1a1a1a;padding-bottom:14px;margin-bottom:8px;}
+  .subtitle{font-size:12px;color:#7a6e64;margin-bottom:32px;}
+  h2{font-size:15px;font-weight:700;margin:44px 0 14px;color:#1a1a1a;
+     border-left:4px solid #1a1a1a;padding-left:12px;}
+  h3{font-size:13px;font-weight:700;margin:22px 0 8px;color:#1a1a1a;}
+  h4{font-size:12.5px;font-weight:700;margin:14px 0 6px;color:#3a3a3a;}
+  p{margin:8px 0;font-size:13px;color:#3a3a3a;}
+
+  /* TABLES */
+  table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:12px;}
+  th,td{border:1px solid #e2ddd8;padding:8px 11px;vertical-align:top;}
+  th{background:#f2f0eb;font-weight:700;color:#1a1a1a;}
+  tr:nth-child(even) td{background:#faf9f7;}
+  td code{background:#f0ede6;padding:1px 4px;border-radius:3px;font-size:11px;
+          color:#b5541a;font-family:'SF Mono','Fira Code',monospace;}
+
+  /* CODE */
+  code{background:#f0ede6;padding:2px 5px;border-radius:3px;font-size:11.5px;
+       color:#b5541a;font-family:'SF Mono','Fira Code',monospace;}
+  pre{background:#1e1e1e;color:#d4d4d4;padding:14px 16px;border-radius:6px;
+      font-size:11.5px;overflow-x:auto;line-height:1.65;margin:8px 0 12px;}
+  pre .k{color:#569cd6;} pre .s{color:#ce9178;} pre .c{color:#6a9955;}
+  pre .n{color:#dcdcaa;} pre .v{color:#4fc1ff;}
+
+  /* CALLOUTS */
+  .callout{border-radius:6px;padding:13px 16px;margin:14px 0;font-size:13px;line-height:1.6;}
+  .callout.ok   {background:#eaf4ef;border-left:4px solid #2d6a4f;color:#1a3a28;}
+  .callout.warn {background:#fef9ec;border-left:4px solid #f39c12;color:#7a5a00;}
+  .callout.error{background:#fdf2f2;border-left:4px solid #c0392b;color:#7a2020;}
+  .callout.info {background:#eef4fb;border-left:4px solid #1d4e89;color:#1a3a5c;}
+  .callout.new  {background:#f2eafa;border-left:4px solid #7c3aed;color:#3a1a6a;}
+
+  /* TAGS */
+  .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;
+       text-transform:uppercase;padding:2px 7px;border-radius:3px;margin-left:6px;vertical-align:middle;}
+  .tag.crit  {background:#fdf2f2;color:#c0392b;}
+  .tag.warn  {background:#fef9ec;color:#b5541a;}
+  .tag.new   {background:#f2eafa;color:#7c3aed;}
+  .tag.ok    {background:#eaf4ef;color:#2d6a4f;}
+  .tag.info  {background:#eef4fb;color:#1d4e89;}
+
+  /* STEPS */
+  ol.steps{list-style:none;counter-reset:step;padding:0;}
+  ol.steps li{counter-increment:step;position:relative;padding:4px 0 16px 40px;font-size:13px;color:#3a3a3a;}
+  ol.steps li::before{content:counter(step);position:absolute;left:0;top:2px;
+    width:24px;height:24px;background:#1a1a1a;color:#fff;border-radius:50%;
+    font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  ol.steps li strong{color:#1a1a1a;}
+
+  /* CHECKLIST */
+  .chk{list-style:none;padding:0;}
+  .chk li{padding:5px 0 5px 26px;position:relative;font-size:12.5px;color:#3a3a3a;
+          border-bottom:1px solid #eeebe6;}
+  .chk li::before{content:"□";position:absolute;left:4px;top:5px;color:#888;font-size:13px;}
+  .chk li:last-child{border-bottom:none;}
+
+  /* RULE BLOCK */
+  .rule{background:#fff;border:1px solid #e2ddd8;border-radius:6px;
+        padding:14px 16px;margin:10px 0;font-size:12.5px;}
+  .rule .r-label{font-weight:700;font-size:11px;text-transform:uppercase;
+                 letter-spacing:.08em;color:#888;margin-bottom:6px;}
+
+  /* VERSION BADGE */
+  .version{display:inline-block;background:#1a1a1a;color:#fff;font-size:10px;
+           font-weight:700;padding:3px 9px;border-radius:4px;letter-spacing:.06em;
+           text-transform:uppercase;margin-left:10px;vertical-align:middle;}
+
+  hr{border:none;border-top:1px solid #e2ddd8;margin:36px 0;}
+</style>
+</head>
+<body>
+
+<h1>Hyly Implementation Checklist <span class="version">v4.0</span></h1>
+<p class="subtitle">
+  Agent: <code>hyly_agent_v8.py v8.4.0</code> &nbsp;·&nbsp;
+  Master: <code>Master_Template__04_28_1433</code> (2026-06-02) &nbsp;·&nbsp;
+  Supersedes: v3.6 patch
+</p>
+
+<!-- TOC -->
+<div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#p1">Part 1 — Core Build Rules</a></li>
+    <li><a href="#p2">Part 2 — Canonical hyly-* Tag Spec</a></li>
+    <li><a href="#p3">Part 3 — Hyblast Pool Reference</a></li>
+    <li><a href="#p4">Part 4 — Slice-by-Slice Rules</a></li>
+    <li><a href="#p5">Part 5 — Two Build Paths</a></li>
+    <li><a href="#p6">Part 6 — Static Slice Rules</a></li>
+    <li><a href="#p7">Part 7 — NL Assembly Rules</a></li>
+    <li><a href="#p8">Part 8 — Footer Build Rules (v3.6)</a></li>
+    <li><a href="#p9">Part 9 — style3 Reference</a></li>
+    <li><a href="#p10">Part 10 — Validator 26-Check Reference</a></li>
+    <li><a href="#p11">Part 11 — Pre-Handoff Checklist</a></li>
+    <li><a href="#p12">Part 12 — Changelog</a></li>
+  </ol>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p1">Part 1 — Core Build Rules</h2>
+
+<div class="callout error">
+  <strong>Seven rules that must never be violated. Violating any one will cause editor failures or validator CRITs.</strong>
+</div>
+
+<div class="rule">
+  <div class="r-label">Rule 1 <span class="tag crit">CRIT</span></div>
+  <strong>Clone-and-patch only for master slices.</strong>
+  Always <code>clone(el_id, MASTER_PATH)</code> and apply surgical regex patches.
+  Never rewrite master slice <code>text1</code> HTML from scratch.
+  Every <code>hyly-edit</code>, <code>hyly-type</code>, <code>hyly-label</code>,
+  <code>hyly-display</code>, <code>hyly-dimension</code> attr must come from the master clone untouched.
+</div>
+
+<div class="rule">
+  <div class="r-label">Rule 2 <span class="tag crit">CRIT</span></div>
+  <strong>hyblast always from master for master slices.</strong>
+  <code>h['hyblast'] = hyblast_from_master(el_id, MASTER_PATH)</code> — never hand-build for master slices.
+  Custom slices may use <code>None</code> (design-only) or <code>hyblast_content_slice()</code> (campaign-editable).
+</div>
+
+<div class="rule">
+  <div class="r-label">Rule 3 <span class="tag crit">CRIT</span></div>
+  <strong>hyly-edit values must match the canonical spec (Part 2).</strong>
+  The six canonical edit IDs (<code>splash_title</code>, <code>splash_image_large</code>,
+  <code>subtitle_text</code>, <code>full_body_text</code>, <code>cta_btn</code>, and section-specific IDs)
+  must match exactly — they connect the HTML editor to the hyblast campaign pool.
+</div>
+
+<div class="rule">
+  <div class="r-label">Rule 4 <span class="tag crit">CRIT</span></div>
+  <strong>normalise_static_slice() on Header, Address, Footer, Website Links only.</strong>
+  This strips <code>hyly-*</code> attrs from <code>text1</code>. It does NOT clear <code>hyblast</code>.
+  Never apply to content slices.
+</div>
+
+<div class="rule">
+  <div class="r-label">Rule 5 <span class="tag crit">CRIT</span></div>
+  <strong>NL style3 must be null.</strong>
+  Set <code>h_nl['style3'] = None</code> after <code>assemble_nl_text1()</code>. Any other value is a validator CRIT.
+</div>
+
+<div class="rule">
+  <div class="r-label">Rule 6 <span class="tag crit">CRIT</span></div>
+  <strong>cta_btn pool uses btn_url_enabled / btn_text_enabled — not link_url_enabled.</strong>
+  Website Links and address phone/email use <code>link_url_enabled</code>.
+  CTA buttons in all content slices use <code>btn_url_enabled</code> / <code>btn_text_enabled</code>.
+  Mixing these schemas is a validator CRIT.
+</div>
+
+<div class="rule">
+  <div class="r-label">Rule 7 <span class="tag crit">CRIT</span></div>
+  <strong>0 CRIT before any handoff.</strong>
+  <code>save_and_report()</code> must print "All checks passed". Never hand off a template with CRIT errors.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p2">Part 2 — Canonical hyly-* Tag Spec <span class="tag new">NEW v4.0</span></h2>
+
+<div class="callout new">
+  <strong>Every editable section must have all required hyly-* attributes. Missing or wrong
+  attribute names disconnect the HTML editor from campaign editing. The IDs below are canonical
+  — hyly-edit values now match hyblast pool keys exactly.</strong>
+</div>
+
+<h3>2A — General Rule</h3>
+<table>
+  <thead><tr><th>Attribute</th><th>Required?</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>hyly-edit</code></td><td><span class="tag crit">Required</span></td>
+        <td>Unique identifier linking the HTML element to its hyblast pool key and the Hyly editor.
+            Must match the canonical ID from the spec below.</td></tr>
+    <tr><td><code>hyly-label</code></td><td><span class="tag crit">Required</span></td>
+        <td>Human-readable label shown in the Hyly editor UI. Use title-case descriptive text.</td></tr>
+    <tr><td><code>hyly-type</code></td><td><span class="tag crit">Required</span></td>
+        <td>Content type: <code>text</code>, <code>image</code>, <code>button</code>, or <code>link</code>.</td></tr>
+    <tr><td><code>hyly-display</code></td><td><span class="tag warn">Recommended</span></td>
+        <td>Always set to <code>block</code> for standalone elements to ensure full-width display.</td></tr>
+    <tr><td><code>hyly-editor</code></td><td><span class="tag warn">Recommended</span></td>
+        <td>Set to <code>html</code> for rich text / body fields to enable formatting toolbar.</td></tr>
+    <tr><td><code>hyly-dimension</code></td><td><span class="tag warn">Image only</span></td>
+        <td>Image dimensions as <code>WxH</code> (e.g. <code>600x340</code>). Required on image types.</td></tr>
+  </tbody>
+</table>
+
+<h3>2B — Canonical Edit IDs (must match hyblast pool keys)</h3>
+
+<div class="callout info">
+  The six canonical IDs below define the standard Hyly content schema. The <code>hyly-edit</code>
+  value <strong>equals</strong> the hyblast pool key — this is what connects the editor to campaign editing.
+  When cloning BFS from master (which uses legacy IDs like <code>title2</code>, <code>body2</code>),
+  patch these to the canonical IDs on build.
+</div>
+
+<table>
+  <thead><tr><th>Section</th><th>hyly-edit (= hyblast key)</th><th>hyly-type</th><th>hyly-label</th><th>hyly-editor</th><th>hyly-dimension</th><th>hyly-display</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Title</strong></td>
+      <td><code>splash_title</code></td>
+      <td><code>text</code></td>
+      <td>Title</td>
+      <td>—</td>
+      <td>—</td>
+      <td><code>block</code></td>
+    </tr>
+    <tr>
+      <td><strong>Splash / Hero Image</strong></td>
+      <td><code>splash_image_large</code></td>
+      <td><code>image</code></td>
+      <td>Splash Image</td>
+      <td>—</td>
+      <td><code>600x340</code> (measure from design)</td>
+      <td><code>block</code></td>
+    </tr>
+    <tr>
+      <td><strong>Subtitle</strong></td>
+      <td><code>subtitle_text</code></td>
+      <td><code>text</code></td>
+      <td>Subtitle</td>
+      <td>—</td>
+      <td>—</td>
+      <td><code>block</code></td>
+    </tr>
+    <tr>
+      <td><strong>Body Content</strong></td>
+      <td><code>full_body_text</code></td>
+      <td><code>text</code></td>
+      <td>Body</td>
+      <td><code>html</code></td>
+      <td>—</td>
+      <td><code>block</code></td>
+    </tr>
+    <tr>
+      <td><strong>CTA Button</strong></td>
+      <td><code>cta_btn</code></td>
+      <td><code>button</code></td>
+      <td>CTA Button</td>
+      <td><code>html</code></td>
+      <td>—</td>
+      <td><code>block</code></td>
+    </tr>
+    <tr>
+      <td><strong>Disclaimer</strong></td>
+      <td><code>disclaimer</code></td>
+      <td><code>text</code></td>
+      <td>Disclaimer</td>
+      <td>—</td>
+      <td>—</td>
+      <td><code>block</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>2C — Legacy IDs in Master (BFS slice)</h3>
+<p>The Background Full Section in master uses legacy IDs. When cloning BFS, patch these to canonical IDs:</p>
+<table>
+  <thead><tr><th>Legacy hyly-edit (in master)</th><th>→ Canonical hyly-edit</th><th>Type</th></tr></thead>
+  <tbody>
+    <tr><td><code>title2</code></td><td><code>splash_title</code></td><td>text</td></tr>
+    <tr><td><code>splash_image_bg</code></td><td><code>splash_image_large</code></td><td>image</td></tr>
+    <tr><td><code>subtitle2</code></td><td><code>subtitle_text</code></td><td>text</td></tr>
+    <tr><td><code>body2</code></td><td><code>full_body_text</code></td><td>text + html editor</td></tr>
+    <tr><td><code>cta2</code></td><td><code>cta_btn</code></td><td>button</td></tr>
+  </tbody>
+</table>
+
+<h3>2D — Custom / Section-Specific IDs (from production templates)</h3>
+<p>For custom sections not covered by the canonical set, use descriptive IDs:</p>
+<table>
+  <thead><tr><th>Example hyly-edit</th><th>Context</th><th>Rule</th></tr></thead>
+  <tbody>
+    <tr><td><code>pretitle</code></td><td>Eyebrow text above headline</td><td>Must be unique within the template</td></tr>
+    <tr><td><code>body-text1</code>, <code>body-text2</code></td><td>Dual body text blocks</td><td>Append numeric suffix for multiple instances</td></tr>
+    <tr><td><code>residences-logo</code></td><td>In-section brand logo</td><td>Use semantic property-specific name</td></tr>
+    <tr><td><code>apartmemt-details</code></td><td>Unit spec text (note: typo preserved from source)</td><td>Match exactly if cloning from reference template</td></tr>
+    <tr><td><code>hero-image</code>, <code>mid-splash</code></td><td>Custom image sections</td><td>Descriptive, never duplicate within a template</td></tr>
+    <tr><td><code>Hero-Image-1</code></td><td>Numbered variant (Community Update pattern)</td><td>Numbered suffix when slice type repeats</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <strong>⚠️ hyly-edit must be unique within the entire template.</strong>
+  If two slices both have <code>hyly-edit="splash_image_large"</code>, the editor cannot distinguish them.
+  Use suffixes: <code>splash_image_large</code>, <code>splash_image_large_2</code>, or semantic names
+  like <code>hero-image</code>, <code>mid-splash</code>.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p3">Part 3 — Hyblast Pool Reference <span class="tag new">NEW v4.0</span></h2>
+
+<div class="callout info">
+  The hyblast pool is the campaign-editing schema. Pool keys correspond directly to <code>hyly-edit</code>
+  values (Part 2). Always use <code>hyblast_from_master(el_id)</code> — never hand-build pools.
+</div>
+
+<h3>3A — Content Slice Pool (universal — all master content slices)</h3>
+<table>
+  <thead><tr><th>Pool key (= hyly-edit)</th><th>Schema keys</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>splash_title</code></td><td><code>text_enabled: "1"</code>, <code>text_custom_label: "Title"</code></td><td>Main headline slot</td></tr>
+    <tr><td><code>splash_image_large</code></td><td><code>img_src_enabled: "1"</code>, <code>img_url_enabled: "0"</code>, others "0"</td><td>Hero/section image. img_src is the only enabled field.</td></tr>
+    <tr><td><code>subtitle_text</code></td><td><code>text_enabled: "1"</code>, <code>text_custom_label: "Subtitle"</code></td><td>Subtitle below headline</td></tr>
+    <tr><td><code>full_body_text</code></td><td><code>text_enabled: "1"</code>, <code>text_custom_label: "Body"</code></td><td>Rich text body</td></tr>
+    <tr><td><code>cta_btn</code></td><td><code>btn_url_enabled: "1"</code>, <code>btn_text_enabled: "1"</code></td><td><strong>btn_url / btn_text — NOT link_url / link_text</strong></td></tr>
+    <tr><td><code>disclaimer</code></td><td><code>text_enabled: "1"</code>, <code>text_custom_label: "Disclaimer"</code></td><td>Fine print below CTA</td></tr>
+    <tr><td><code>cta_btn1</code>–<code>cta_btn4</code></td><td><code>btn_url_enabled: "1"</code>, <code>btn_text_enabled: "1"</code></td><td>Numbered CTA slots for multi-button layouts</td></tr>
+  </tbody>
+</table>
+
+<h3>3B — Static Slice Pools</h3>
+<table>
+  <thead><tr><th>Slice</th><th>Pool keys</th><th>All _enabled values</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Header</strong></td><td><code>header_logo</code> → img_url/src/alt/width/height</td><td>All <code>"0"</code> (campaign-disabled by default)</td></tr>
+    <tr><td><strong>Address</strong></td><td><code>property_name</code>, <code>property_address</code>, <code>property_phone</code>, <code>property_email</code></td><td>All <code>"0"</code></td></tr>
+    <tr><td><strong>Footer</strong></td><td><code>company_logo</code> → img_url/src/alt/width/height</td><td>All <code>"0"</code></td></tr>
+    <tr><td><strong>Website Links</strong></td><td><code>floor_plans_link</code>, <code>amenities_link</code>, <code>gallery_link</code>, <code>neighborhood_link</code>, <code>contact_us_link</code></td><td>All <code>"0"</code> — uses <code>link_url_enabled</code></td></tr>
+  </tbody>
+</table>
+
+<h3>3C — hyblast Decision Tree</h3>
+<table>
+  <thead><tr><th>Scenario</th><th>hyblast value</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>Master content slice (Splash, BFS, CTA, etc.)</td><td>Full 10-slot CONTENT_HYBLAST_POOL</td><td><code>hyblast_from_master(el_id)</code></td></tr>
+    <tr><td>Custom slice — design-only, no campaign editing</td><td><code>None</code></td><td>Set directly: <code>h['hyblast'] = None</code></td></tr>
+    <tr><td>Custom slice — needs campaign editing</td><td>Full 10-slot pool</td><td><code>hyblast_content_slice()</code></td></tr>
+    <tr><td>Header</td><td>header_logo pool</td><td><code>hyblast_from_master(EL_HEADER)</code></td></tr>
+    <tr><td>Address</td><td>address pool</td><td><code>hyblast_from_master(EL_ADDRESS)</code></td></tr>
+    <tr><td>Footer</td><td>company_logo pool</td><td><code>hyblast_from_master(EL_FOOTER)</code></td></tr>
+    <tr><td>Website Links</td><td>5 link slots</td><td><code>hyblast_from_master(EL_WEBSITE_LINKS)</code></td></tr>
+    <tr><td>Outlook Hack Top/Bottom, NL</td><td><code>None</code></td><td>Clone from master — never set manually</td></tr>
+    <tr style="background:#fdf2f2;"><td><strong>❌ NEVER</strong></td><td><code>{"type":..., "value":...}</code></td><td>Old schema — validator CRIT 24</td></tr>
+    <tr style="background:#fdf2f2;"><td><strong>❌ NEVER</strong></td><td><code>cta_btn</code> with <code>link_url_enabled</code></td><td>Wrong schema — validator CRIT 25</td></tr>
+  </tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p4">Part 4 — Slice-by-Slice Rules</h2>
+
+<h3>4A — All Content Slices (Canonical HTML Structure)</h3>
+<div class="callout ok">
+  These rules apply to every content slice, whether cloned from master (Path A) or built custom (Path B).
+</div>
+
+<pre><span class="c">&lt;!-- Required wrapping structure for ALL content slices --&gt;</span>
+<span class="k">&lt;tr</span> <span class="n">hyly-slice-name=</span><span class="s">"Slice Name"</span><span class="k">&gt;</span>
+  <span class="k">&lt;td</span> align=<span class="s">"left"</span> valign=<span class="s">"top"</span><span class="k">&gt;</span>
+    <span class="k">&lt;table</span> width=<span class="s">"100%"</span> border=<span class="s">"0"</span> align=<span class="s">"center"</span> cellpadding=<span class="s">"0"</span> cellspacing=<span class="s">"0"</span>
+           class=<span class="s">"content-table"</span>
+           style=<span class="s">"border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0;"</span><span class="k">&gt;</span>
+      <span class="c">&lt;!-- content rows with hyly-* attrs --&gt;</span>
+    <span class="k">&lt;/table&gt;</span>
+  <span class="k">&lt;/td&gt;</span>
+<span class="k">&lt;/tr&gt;</span></pre>
+
+<h3>4B — Title Section</h3>
+<table>
+  <thead><tr><th>Attribute</th><th>Required value</th></tr></thead>
+  <tbody>
+    <tr><td><code>hyly-edit</code></td><td><code>splash_title</code></td></tr>
+    <tr><td><code>hyly-label</code></td><td><code>Title</code></td></tr>
+    <tr><td><code>hyly-type</code></td><td><code>text</code></td></tr>
+    <tr><td><code>hyly-display</code></td><td><code>block</code></td></tr>
+    <tr><td>Element</td><td><code>&lt;td&gt;</code> inside <code>&lt;tr class="toggle-wrap"&gt;</code></td></tr>
+  </tbody>
+</table>
+
+<h3>4C — Splash / Hero Image Section</h3>
+<table>
+  <thead><tr><th>Attribute</th><th>Required value</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>hyly-edit</code></td><td><code>splash_image_large</code></td><td>Canonical ID — not <code>splash_image</code></td></tr>
+    <tr><td><code>hyly-label</code></td><td><code>Splash Image</code></td><td></td></tr>
+    <tr><td><code>hyly-type</code></td><td><code>image</code></td><td></td></tr>
+    <tr><td><code>hyly-display</code></td><td><code>block</code></td><td></td></tr>
+    <tr><td><code>hyly-dimension</code></td><td><code>600x340</code> (or measured WxH)</td><td>Pixel-measure height from design PDF</td></tr>
+    <tr><td>Class</td><td><code>feature-image</code></td><td>On the wrapping <code>&lt;td&gt;</code></td></tr>
+    <tr><td>img style</td><td><code>display:block; height:auto; width:100%; max-width:100%;</code></td><td>Never inline height on img element</td></tr>
+    <tr><td><code>style3</code></td><td><code>{"edit_time":"design","slice_repeat":"+1"}</code></td><td>Design-locked — not campaign-editable</td></tr>
+  </tbody>
+</table>
+
+<h3>4D — Subtitle Section</h3>
+<table>
+  <thead><tr><th>Attribute</th><th>Required value</th></tr></thead>
+  <tbody>
+    <tr><td><code>hyly-edit</code></td><td><code>subtitle_text</code></td></tr>
+    <tr><td><code>hyly-label</code></td><td><code>Subtitle</code></td></tr>
+    <tr><td><code>hyly-type</code></td><td><code>text</code></td></tr>
+    <tr><td><code>hyly-display</code></td><td><code>block</code></td></tr>
+  </tbody>
+</table>
+
+<h3>4E — Body Content Section</h3>
+<table>
+  <thead><tr><th>Attribute</th><th>Required value</th></tr></thead>
+  <tbody>
+    <tr><td><code>hyly-edit</code></td><td><code>full_body_text</code></td></tr>
+    <tr><td><code>hyly-label</code></td><td><code>Body</code></td></tr>
+    <tr><td><code>hyly-type</code></td><td><code>text</code></td></tr>
+    <tr><td><code>hyly-editor</code></td><td><code>html</code></td></tr>
+    <tr><td><code>hyly-display</code></td><td><code>block</code></td></tr>
+  </tbody>
+</table>
+
+<h3>4F — CTA Button Section</h3>
+<table>
+  <thead><tr><th>Attribute</th><th>Required value</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>hyly-edit</code></td><td><code>cta_btn</code></td><td>Matches hyblast pool key exactly</td></tr>
+    <tr><td><code>hyly-label</code></td><td><code>CTA Button</code></td><td></td></tr>
+    <tr><td><code>hyly-type</code></td><td><code>button</code></td><td>Note: <code>button</code> not <code>link</code></td></tr>
+    <tr><td><code>hyly-editor</code></td><td><code>html</code></td><td></td></tr>
+    <tr><td><code>hyly-display</code></td><td><code>block</code></td><td></td></tr>
+    <tr><td>Placement</td><td>On the <code>&lt;a&gt;</code> element, not the <code>&lt;td&gt;</code></td><td></td></tr>
+    <tr><td><code>line-height</code></td><td><code>24PX</code> (uppercase)</td><td>Exact Hyly-standard value</td></tr>
+    <tr><td>button schema</td><td><code>btn_url_enabled</code> / <code>btn_text_enabled</code></td><td>Not <code>link_url_enabled</code></td></tr>
+    <tr><td>Optional pill style</td><td><code>border-radius:50px</code></td><td>Add to button <code>&lt;td&gt;</code> style when design shows pill</td></tr>
+  </tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p5">Part 5 — Two Build Paths <span class="tag new">NEW v4.0</span></h2>
+
+<h3>Path A — Master Slice Clone (preferred for standard sections)</h3>
+<pre><span class="c"># 1. Clone from master</span>
+h = <span class="n">clone</span>(EL_BFS, MASTER_PATH)
+h[<span class="s">'position'</span>] = 4
+h[<span class="s">'label'</span>]    = <span class="s">'Content Section'</span>
+
+<span class="c"># 2. Surgical text1 patches only</span>
+t1 = h[<span class="s">'text1'</span>]
+
+<span class="c"># Patch legacy edit IDs → canonical IDs</span>
+t1 = re.sub(r<span class="s">'hyly-edit="title2"'</span>, <span class="s">'hyly-edit="splash_title"'</span>, t1)
+t1 = re.sub(r<span class="s">'hyly-edit="body2"'</span>,  <span class="s">'hyly-edit="full_body_text"'</span>, t1)
+t1 = re.sub(r<span class="s">'hyly-edit="cta2"'</span>,   <span class="s">'hyly-edit="cta_btn"'</span>, t1)
+
+<span class="c"># Patch brand colors, content, img srcs, hrefs</span>
+t1 = re.sub(r<span class="s">'(hyly-edit="splash_title"[^>]*style=")[^"]+(")'</span>, ...)
+
+h[<span class="s">'text1'</span>]   = t1
+h[<span class="s">'hyblast'</span>] = <span class="n">hyblast_from_master</span>(EL_BFS, MASTER_PATH)
+<span class="c"># style3 stays from master clone — DO NOT override</span></pre>
+
+<h3>Path B — Custom Slice Build (for property-specific sections)</h3>
+<pre><span class="c"># 1. Build content rows using agent helpers</span>
+rows  = <span class="n">build_text_row</span>(<span class="s">'Home of the week'</span>, <span class="s">'pretitle'</span>, <span class="s">'Pretitle'</span>,
+            color=<span class="s">'#f2f0e3'</span>, font=<span class="s">'Helvetica, Arial'</span>,
+            font_size=<span class="s">'20px'</span>, line_height=<span class="s">'24px'</span>, padding=<span class="s">'0 0 50px 0'</span>,
+            extra_style=<span class="s">'text-transform:uppercase;'</span>)
+rows += <span class="n">build_text_row</span>(<span class="s">'YOUR STUDIO AWAITS'</span>, <span class="s">'splash_title'</span>, <span class="s">'Title'</span>, ...)
+rows += <span class="n">build_cta_button_html</span>(SITE_URL, <span class="s">'Schedule a visit'</span>,
+            bg_color=<span class="s">'#f2f0e3'</span>, text_color=<span class="s">'#000000'</span>,
+            font=<span class="s">'Helvetica, Arial'</span>, edit_id=<span class="s">'cta_btn'</span>,
+            border_radius=<span class="s">'50px'</span>)  <span class="c"># pill button</span>
+
+<span class="c"># 2. Wrap in BFS shell</span>
+text1 = <span class="n">build_bfs_section</span>(<span class="s">'#000000'</span>, <span class="s">'50px 30px'</span>, rows, <span class="s">'YOUR STUDIO AWAITS'</span>)
+
+<span class="c"># 3. Wrap in hylet shell</span>
+h = <span class="n">make_custom_hylet</span>(
+    el_id   = 1734975173062781816,  <span class="c"># use master el_id for same slice type</span>
+    label   = <span class="s">'YOUR STUDIO AWAITS'</span>,
+    position= 4,
+    text1   = text1,
+    style3  = STYLE3_DESIGN,
+    hyblast = None  <span class="c"># design-only; or hyblast_content_slice() if campaign-editable</span>
+)</pre>
+
+<div class="callout warn">
+  <strong>⚠️ Path B custom builders (build_text_row, build_cta_button_html, etc.) automatically
+  include all required hyly-* attrs.</strong>
+  Always use the agent builders — never write raw <code>&lt;td hyly-edit=...&gt;</code> inline.
+  The builders enforce canonical attribute order, required fields, and Hyly-standard structure.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p6">Part 6 — Static Slice Rules</h2>
+
+<h3>6A — What Makes a Slice "Static"</h3>
+<p>Static slices are: <strong>Header, Address, Footer, Website Links</strong>.
+They have <strong>zero</strong> <code>hyly-edit</code> attrs in <code>text1</code> after build.
+The validator checks this as CRIT 1–3.</p>
+
+<h3>6B — normalise_static_slice() behavior</h3>
+<table>
+  <thead><tr><th>What it does</th><th>What it does NOT do</th></tr></thead>
+  <tbody>
+    <tr><td>Strips all <code>hyly-*</code> attrs from <code>text1</code></td><td>Does NOT clear <code>hyblast</code></td></tr>
+    <tr><td>Ensures validator CRIT 1-3 pass</td><td>Does NOT modify <code>style3</code></td></tr>
+    <tr><td>Applies to: Header, Address, Footer, Website Links</td><td>Does NOT apply to content slices</td></tr>
+  </tbody>
+</table>
+
+<h3>6C — Static Slice Build Pattern</h3>
+<pre>h_header             = clone(EL_HEADER, MASTER_PATH)
+h_header[<span class="s">'position'</span>] = 2
+<span class="c"># ... patch text1 surgically ...</span>
+h_header[<span class="s">'hyblast'</span>]  = hyblast_from_master(EL_HEADER, MASTER_PATH)  <span class="c"># keep pool</span>
+h_header             = normalise_static_slice(h_header)  <span class="c"># strip hyly-* from text1 LAST</span></pre>
+
+<div class="callout warn">
+  <strong>⚠️ Call normalise_static_slice() LAST — after all text1 patches.</strong>
+  Calling it before patching means patches have to re-run. Calling it on content slices
+  strips the editor tags and breaks the Hyly editor.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p7">Part 7 — NL Assembly Rules</h2>
+
+<ol class="steps">
+  <li>
+    <strong>Clone NewsletterHylet from master.</strong>
+    <code>h_nl = clone(EL_NEWSLETTER, MASTER_PATH)</code>. Set <code>position=2</code> and <code>title1=SUBJECT</code>.
+  </li>
+  <li>
+    <strong>Build all other hylets first.</strong>
+    Static slices must be normalised, content slices patched, before NL assembly.
+  </li>
+  <li>
+    <strong>Assemble NL text1 via assemble_nl_text1().</strong>
+    <pre>non_nl        = [h.get(<span class="s">'text1'</span>) or <span class="s">''</span> for h in all_hylets
+                 if h[<span class="s">'type'</span>] != <span class="s">'Mktg::NewsletterHylet'</span>]
+h_nl[<span class="s">'text1'</span>]  = assemble_nl_text1(h_nl[<span class="s">'text1'</span>], non_nl)
+h_nl[<span class="s">'style3'</span>] = None  <span class="c"># CRIT — must be set AFTER assembly</span></pre>
+  </li>
+  <li>
+    <strong>NL text1 must contain zero hyly-edit= attrs.</strong>
+    <code>assemble_nl_text1()</code> calls <code>strip_hyly_attrs()</code> on all slice text1s automatically.
+  </li>
+  <li>
+    <strong>No &lt;br&gt;&lt;br&gt; between &lt;/center&gt; and &lt;/body&gt;.</strong>
+    <code>assemble_nl_text1()</code> enforces this automatically via regex.
+  </li>
+</ol>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p8">Part 8 — Footer Build Rules <span class="tag ok">from v3.6</span></h2>
+
+<div class="callout error">
+  <strong>❌ Footer HTML is unique to every template.</strong>
+  Colors, logo sizes, CDN URLs, legal text, spacing — all come from the specific design.
+  Never reuse values from a previous property's footer. Never reuse CDN URLs.
+</div>
+
+<h3>Footer Variants</h3>
+<table>
+  <thead><tr><th>Variant</th><th>Name</th><th>When to use</th><th>Key rule</th></tr></thead>
+  <tbody>
+    <tr><td><strong>F1</strong></td><td>White footer</td><td>Standard properties, master default</td>
+        <td>Footer bg white, CSS <code>border-top</code> divider is fine on white.</td></tr>
+    <tr><td><strong>F2</strong></td><td>Continuous dark bar</td><td>Premium brands, dark bg throughout</td>
+        <td>Divider = brand accent color (pixel-sample). Use <code>&lt;td bgcolor=SAMPLED&gt;</code> row for divider — NOT CSS border-top (Outlook ignores on dark bg).</td></tr>
+    <tr><td><strong>F3</strong></td><td>Split dark-then-white</td><td>Hard visual break</td>
+        <td>Address slice dark, Footer slice white. Color change between slices is the break.</td></tr>
+  </tbody>
+</table>
+
+<h3>Footer Build Checklist (run before writing any footer HTML)</h3>
+<ul class="chk">
+  <li>Footer variant identified (F1 / F2 / F3) from design</li>
+  <li>Footer bg color pixel-sampled (not guessed or reused)</li>
+  <li>Divider color pixel-sampled — F2 only (often brand accent gold/warm, not grey)</li>
+  <li>Legal text color pixel-sampled</li>
+  <li>Logo layout read from design: centered / split left-right / stacked?</li>
+  <li>All logo widths measured in px from design PDF</li>
+  <li>Inter-logo padding measured from design</li>
+  <li>Outer content td padding measured (top / right / bottom / left)</li>
+  <li>Legal link typography measured: font-size, letter-spacing, text-transform, separator</li>
+  <li>CDN URLs extracted from property reference HTML — not another template</li>
+  <li><code>normalise_static_slice()</code> applied after all text1 patches</li>
+  <li><code>hyblast_from_master(EL_FOOTER)</code> set (pool kept, NOT cleared)</li>
+  <li><code>{%unsubscribe_url%}</code> present (CAN-SPAM requirement)</li>
+  <li>F2 only: divider uses <code>bgcolor</code> row, not CSS <code>border-top</code></li>
+</ul>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p9">Part 9 — style3 Reference</h2>
+
+<table>
+  <thead><tr><th>Constant</th><th>Value</th><th>Apply to</th></tr></thead>
+  <tbody>
+    <tr><td><code>STYLE3_CLONE</code></td>
+        <td><code>{"edit_time":"clone"}</code></td>
+        <td>Outlook Hack Top, Outlook Hack Bottom</td></tr>
+    <tr><td><code>STYLE3_CLONE_REPEAT</code></td>
+        <td><code>{"edit_time":"clone","slice_repeat":"+1"}</code></td>
+        <td>Header, Address, Footer, Website Links</td></tr>
+    <tr><td><code>STYLE3_DESIGN</code></td>
+        <td><code>{"edit_time":"design","slice_repeat":"+1"}</code></td>
+        <td>All content slices (master + custom)</td></tr>
+    <tr><td><code>None</code></td>
+        <td>Python <code>None</code> (not the string "null")</td>
+        <td>NewsletterHylet only — validator CRIT 13 if any other value</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <strong>⚠️ Do NOT override style3 when cloning from master.</strong>
+  The cloned value is always correct. Only set style3 explicitly on custom hylets
+  (<code>make_custom_hylet()</code>) or when enforcing <code>None</code> on the NL hylet.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p10">Part 10 — Validator 26-Check Reference</h2>
+
+<table>
+  <thead><tr><th>#</th><th>Level</th><th>Check description</th><th>Common cause of failure</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><span class="tag crit">CRIT</span></td><td>Header text1 = 0 hyly-edit attrs</td><td>normalise_static_slice() not called on Header</td></tr>
+    <tr><td>2</td><td><span class="tag crit">CRIT</span></td><td>Address text1 = 0 hyly-edit attrs</td><td>normalise_static_slice() not called on Address</td></tr>
+    <tr><td>3</td><td><span class="tag crit">CRIT</span></td><td>Footer text1 = 0 hyly-edit attrs</td><td>normalise_static_slice() not called on Footer</td></tr>
+    <tr><td>4</td><td><span class="tag crit">CRIT</span></td><td>No hyly-edit= in NL text1</td><td>assemble_nl_text1() not called; hyly-* attrs not stripped</td></tr>
+    <tr><td>5</td><td><span class="tag crit">CRIT</span></td><td>body leftmargin="0" in NL text1</td><td>Wrong NL shell; shell not from master clone</td></tr>
+    <tr><td>6</td><td><span class="tag crit">CRIT</span></td><td>&lt;center id="container"&gt; in NL text1</td><td>NL text1 not built from master shell</td></tr>
+    <tr><td>7</td><td><span class="tag crit">CRIT</span></td><td>DOCTYPE in NL text1</td><td>NL text1 not built from master shell</td></tr>
+    <tr><td>8</td><td><span class="tag crit">CRIT</span></td><td>Outlook hack top in NL text1</td><td>Hack Top hylet text1 not included in non_nl list</td></tr>
+    <tr><td>9</td><td><span class="tag crit">CRIT</span></td><td>Outlook hack bottom in NL text1</td><td>Hack Bottom hylet text1 not included in non_nl list</td></tr>
+    <tr><td>10</td><td><span class="tag crit">CRIT</span></td><td>NL text2 (plain text) present</td><td>Cloning from wrong source; NL hylet overwritten</td></tr>
+    <tr><td>11</td><td><span class="tag crit">CRIT</span></td><td>NL text3 (metadata JSON) present</td><td>Same as above</td></tr>
+    <tr><td>12</td><td><span class="tag crit">CRIT</span></td><td>NL style1 (@font-face CSS) present</td><td>Same as above</td></tr>
+    <tr><td>13</td><td><span class="tag crit">CRIT</span></td><td>NL style3 = null</td><td>style3 not set to None after assembly</td></tr>
+    <tr><td>14</td><td><span class="tag crit">CRIT</span></td><td>NewsletterHylet position=2</td><td>Position not set; wrong hylet order</td></tr>
+    <tr><td>15</td><td><span class="tag crit">CRIT</span></td><td>Header position=2</td><td>Header position not set to 2</td></tr>
+    <tr><td>16</td><td><span class="tag crit">CRIT</span></td><td>Outlook Hack Bottom present</td><td>Hack Bottom hylet missing from all_hylets list</td></tr>
+    <tr><td>17</td><td><span class="tag warn">WARN</span></td><td>bgcolor= in NL text1</td><td>No bgcolor on tables/tds — add for email client compatibility</td></tr>
+    <tr><td>18</td><td><span class="tag warn">WARN</span></td><td>No VML v:rect</td><td>VML background image found — use table background-image instead</td></tr>
+    <tr><td>19</td><td><span class="tag warn">WARN</span></td><td>No background= on td</td><td>background-image on td — move to inner table element</td></tr>
+    <tr><td>20</td><td><span class="tag warn">WARN</span></td><td>Font found in NL text1</td><td>@font-face missing in style1; no font-family in content</td></tr>
+    <tr><td>21</td><td><span class="tag info">INFO</span></td><td>line-height:24PX in NL text1</td><td>Informational — check if CTA buttons are present</td></tr>
+    <tr><td>22</td><td><span class="tag crit">CRIT</span></td><td>≥3 hylets</td><td>all_hylets list too short; hylets missing</td></tr>
+    <tr><td>23</td><td><span class="tag crit">CRIT</span></td><td>All hylets have label</td><td>Custom hylet missing label field</td></tr>
+    <tr><td>24</td><td><span class="tag crit">CRIT</span></td><td>No old {type/value} hyblast schema</td><td>Old-format hyblast dict used instead of pool schema</td></tr>
+    <tr><td>25</td><td><span class="tag crit">CRIT</span></td><td>cta_btn uses btn_url_enabled not link_url_enabled</td><td>Wrong CTA schema; using Website Links schema for buttons</td></tr>
+    <tr><td>26</td><td><span class="tag warn">WARN</span></td><td>CTA anchor not color:black</td><td>Informational — verify intended CTA text color</td></tr>
+  </tbody>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p11">Part 11 — Pre-Handoff Checklist</h2>
+
+<h3>Design Inspection</h3>
+<ul class="chk">
+  <li>PDF rendered to PNG at 200dpi for color sampling</li>
+  <li>All brand colors pixel-sampled (bg, headings, body text, CTA, divider, footer)</li>
+  <li>Section order mapped top-to-bottom with content types noted</li>
+  <li>Image dimensions measured from design (hero height, grid widths)</li>
+  <li>Font family identified (Open Sans, Helvetica, Lato, custom upload)</li>
+  <li>CTA style identified: filled button / underlined link / pill button</li>
+  <li>Header style identified: H1 logo-on-white / H2 dark bar / H3 overlay / custom</li>
+  <li>Footer variant identified: F1 white / F2 dark / F3 split</li>
+</ul>
+
+<h3>Content Slices</h3>
+<ul class="chk">
+  <li>Every editable td has <code>hyly-edit</code>, <code>hyly-label</code>, <code>hyly-type</code></li>
+  <li>All canonical hyly-edit IDs used: <code>splash_title</code>, <code>splash_image_large</code>, <code>subtitle_text</code>, <code>full_body_text</code>, <code>cta_btn</code></li>
+  <li>Legacy BFS IDs patched: title2→splash_title, body2→full_body_text, cta2→cta_btn</li>
+  <li>Body text fields have <code>hyly-editor="html"</code></li>
+  <li>Image fields have <code>hyly-dimension="WxH"</code></li>
+  <li>CTA uses <code>hyly-type="button"</code> and <code>line-height:24PX</code></li>
+  <li>No duplicate <code>hyly-edit</code> values within the template</li>
+  <li><code>hyblast_from_master()</code> applied to all master clones</li>
+  <li>Custom design-only slices: <code>hyblast=None</code> is acceptable</li>
+  <li><code>style3=STYLE3_DESIGN</code> on all content slices</li>
+</ul>
+
+<h3>Static Slices</h3>
+<ul class="chk">
+  <li><code>normalise_static_slice()</code> applied to Header, Address, Footer, Website Links</li>
+  <li>Header at <code>position=2</code></li>
+  <li>Logo src(s) updated to property CDN URLs (not placeholder # or another property)</li>
+  <li>Address content updated: property name, street, city/state/zip</li>
+  <li>Footer has <code>{%unsubscribe_url%}</code></li>
+  <li>Footer CDN URLs are property-specific (correct property ID in path)</li>
+</ul>
+
+<h3>NL Assembly</h3>
+<ul class="chk">
+  <li><code>assemble_nl_text1()</code> called with all non-NL text1s in order</li>
+  <li><code>h_nl['style3'] = None</code> set after assembly</li>
+  <li>SUBJECT set on <code>h_nl['title1']</code></li>
+</ul>
+
+<h3>Final Validation</h3>
+<ul class="chk">
+  <li><code>save_and_report()</code> run — output shows <strong>0 CRIT</strong></li>
+  <li>Preview HTML opened in browser and cross-checked against design PDF</li>
+  <li>Colors match (bg, headings, body, CTA, divider)</li>
+  <li>Image dimensions correct (hero, grid, logos)</li>
+  <li>All placeholder <code>#</code> image srcs noted for client to replace</li>
+  <li>All <code>{%suborg.*%}</code> macros or hardcoded values verified</li>
+  <li>JSON file size reasonable (40–120 KB typical)</li>
+</ul>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2 id="p12">Part 12 — Changelog</h2>
+
+<div class="callout ok">
+  <strong>v4.0 (2026-06-02)</strong><br><br>
+  <strong>New in this version (from canonical tag spec + production template analysis):</strong><br>
+  · Part 2 NEW: Canonical hyly-* tag spec — 6 canonical edit IDs defined:
+    <code>splash_title</code>, <code>splash_image_large</code>, <code>subtitle_text</code>,
+    <code>full_body_text</code>, <code>cta_btn</code>, <code>disclaimer</code>.<br>
+  · Part 2C NEW: BFS legacy ID → canonical ID patch table
+    (title2→splash_title, body2→full_body_text, cta2→cta_btn).<br>
+  · Part 3 NEW: Hyblast pool reference — canonical pool keys, decision tree,
+    CTA schema clarification (<code>btn_url_enabled</code> not <code>link_url_enabled</code>).<br>
+  · Part 4 NEW: Per-section attribute spec tables with all required hyly-* values.<br>
+  · Part 5 NEW: Two build paths documented — Path A (master clone) and Path B (custom builders).<br>
+  · Part 9: style3 constants table (<code>STYLE3_CLONE</code>, <code>STYLE3_CLONE_REPEAT</code>, <code>STYLE3_DESIGN</code>).<br>
+  · Validator expanded to 26 checks (was 22). Checks 24–26 added for hyblast schema.<br>
+  · Pre-handoff checklist (Part 11) expanded with canonical ID and hyblast checks.<br><br>
+
+  <strong>Carried forward from v3.6:</strong><br>
+  · Footer build process (Part 8) — 8-step process, 14-point checklist, F1/F2/F3 variants.<br>
+  · F2 divider = brand accent color via bgcolor row (not CSS border-top).<br>
+  · Never reuse CDN URLs across properties.<br><br>
+
+  <strong>Agent version:</strong> hyly_agent_v8.py v8.4.0 (adds make_custom_hylet,
+  build_splash_html, build_bfs_section, build_text_row, build_image_row,
+  build_cta_button_html, STYLE3_* constants, expanded SLICE_LABELS to 24 el_ids).
+</div>
+
+</body>
+</html>
